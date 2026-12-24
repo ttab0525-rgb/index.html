@@ -1,1 +1,2073 @@
 
+```html
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>MSK — تنظيم بطولات كرة القدم</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Cairo for crisp Arabic UI -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet" />
+  <!-- Font Awesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            navy: {
+              950: '#060f1d',
+              900: '#0a192f',
+              800: '#112240',
+              700: '#1d3461',
+              600: '#274472',
+            },
+            gold: {
+              300: '#fce38a',
+              400: '#f5c518',
+              500: '#d4af37',
+              600: '#b5952f',
+            },
+          },
+          fontFamily: {
+            cairo: ['Cairo', 'sans-serif'],
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      font-family: 'Cairo', sans-serif;
+      background-color: #0a192f;
+      color: #ffffff;
+      padding-bottom: 52px; /* space for fixed footer */
+      overflow-x: hidden;
+    }
+    .gold-gradient {
+      background: linear-gradient(135deg, #f5c518 0%, #d4af37 50%, #b5952f 100%);
+    }
+    .gold-text {
+      background: linear-gradient(135deg, #fce38a 0%, #f5c518 50%, #d4af37 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+    .card-navy {
+      background: linear-gradient(160deg, #112240 0%, #0d1b33 100%);
+      border: 1px solid rgba(212, 175, 55, 0.25);
+    }
+    .btn-gold {
+      background: linear-gradient(135deg, #f5c518 0%, #d4af37 100%);
+      color: #0a192f;
+      font-weight: 800;
+      transition: transform 0.15s ease, box-shadow 0.2s ease;
+      box-shadow: 0 4px 16px rgba(212, 175, 55, 0.3);
+    }
+    .btn-gold:active { transform: scale(0.97); }
+    .btn-navy {
+      background: #112240;
+      border: 1px solid #d4af37;
+      color: #f5c518;
+      font-weight: 700;
+      transition: all 0.15s ease;
+    }
+    .btn-navy:hover { background: #1d3461; }
+    /* Custom scrollbar */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #0a192f; }
+    ::-webkit-scrollbar-thumb { background: #d4af37; border-radius: 4px; }
+    /* Bracket styling */
+    .bracket-scroll {
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+    }
+    .match-card {
+      background: #112240;
+      border: 1px solid rgba(212, 175, 55, 0.3);
+      border-radius: 12px;
+      transition: all 0.2s ease;
+      min-width: 215px;
+    }
+    .match-card:hover {
+      border-color: #f5c518;
+      box-shadow: 0 0 15px rgba(245, 197, 24, 0.2);
+      transform: translateY(-2px);
+    }
+    .match-card.completed {
+      border-color: rgba(16, 185, 129, 0.6);
+    }
+    .match-card.active {
+      border-color: #f5c518;
+      box-shadow: 0 0 12px rgba(245, 197, 24, 0.25);
+    }
+    .match-card.pending {
+      opacity: 0.72;
+      border-style: dashed;
+    }
+    .confetti-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 40;
+    }
+    @keyframes pulseGold {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(245, 197, 24, 0.5); }
+      50% { box-shadow: 0 0 20px 6px rgba(245, 197, 24, 0.25); }
+    }
+    .pulse-gold { animation: pulseGold 2.2s infinite; }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- Top Navigation Header -->
+  <header class="sticky top-0 z-30 bg-navy-900/95 backdrop-blur border-b border-gold-500/30 shadow-lg">
+    <div class="max-w-6xl mx-auto px-3 py-2.5 flex items-center justify-between gap-2">
+      <button onclick="navigateHome()" class="flex items-center gap-2.5 focus:outline-none">
+        <!-- MSK Inline SVG Logo -->
+        <svg class="w-10 h-10 shrink-0" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <linearGradient id="mskGold" x1="0" y1="0" x2="100" y2="100" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#fce38a" />
+              <stop offset="50%" stop-color="#f5c518" />
+              <stop offset="100%" stop-color="#b5952f" />
+            </linearGradient>
+          </defs>
+          <path d="M50 4 L90 18 V52 C90 74 72 89 50 96 C28 89 10 74 10 52 V18 L50 4Z" fill="#0a192f" stroke="url(#mskGold)" stroke-width="5"/>
+          <path d="M50 11 L83 22 V51 C83 69 68 82 50 88 C32 82 17 69 17 51 V22 L50 11Z" stroke="url(#mskGold)" stroke-width="1.5" opacity="0.5"/>
+          <circle cx="50" cy="30" r="7" fill="url(#mskGold)"/>
+          <text x="50" y="64" text-anchor="middle" fill="url(#mskGold)" font-family="Cairo, Arial, sans-serif" font-weight="900" font-size="28" letter-spacing="1">MSK</text>
+        </svg>
+        <div class="text-right leading-tight">
+          <div class="text-base font-black gold-text tracking-wide">MSK</div>
+          <div class="text-[10px] text-gray-300 font-semibold">تنظيم البطولات</div>
+        </div>
+      </button>
+
+      <div id="header-actions" class="flex items-center gap-2">
+        <span id="cloud-status" class="text-[10px] px-2 py-1 rounded-full bg-navy-800 border border-gold-500/30 text-gray-300 flex items-center gap-1">
+          <span class="w-2 h-2 rounded-full bg-yellow-400 animate-pulse"></span>
+          <span>جاري الاتصال</span>
+        </span>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content Container -->
+  <main id="app-container" class="flex-1 max-w-6xl w-full mx-auto px-3 py-4">
+    <!-- Dynamic Views Rendered Here -->
+  </main>
+
+  <!-- Fixed Bottom Footer (Mandatory Text) -->
+  <footer class="fixed bottom-0 left-0 right-0 z-40 bg-navy-950/95 backdrop-blur border-t border-gold-500/40 py-2 px-3 text-center shadow-2xl">
+    <p class="text-[11px] sm:text-xs font-bold gold-text tracking-wide">
+      «صانع الموقع والأدمن الرسمي — محمد مسيكة»
+    </p>
+  </footer>
+
+  <!-- Custom Modal / Toast Container -->
+  <div id="modal-root"></div>
+  <div id="toast-root" class="fixed top-16 left-1/2 -translate-x-1/2 z-50 flex flex-col gap-2 w-[92%] max-w-sm pointer-events-none"></div>
+
+  <!-- Celebratory Confetti Canvas (Shown on Coronation) -->
+  <canvas id="confetti-canvas" class="confetti-canvas hidden"></canvas>
+
+  <!-- Firebase SDK (Modular v11) -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import {
+      getFirestore,
+      doc,
+      setDoc,
+      getDoc,
+      collection,
+      onSnapshot,
+      getDocs
+    } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+    // =========================================================================
+    // 1. GLOBAL STATE & FIREBASE INITIALIZATION
+    // =========================================================================
+    const appId = typeof __app_id !== 'undefined' ? __app_id : 'msk-tournament-app';
+    let firebaseConfig = null;
+    try {
+      if (typeof __firebase_config !== 'undefined') {
+        firebaseConfig = JSON.parse(__firebase_config);
+      }
+    } catch (e) {
+      console.error("Failed to parse firebase config", e);
+    }
+
+    let db = null;
+    let auth = null;
+    let currentUser = null;
+    let useCloud = false;
+
+    const appState = {
+      view: 'home', // 'home' | 'register' | 'matchups' | 'tournament' | 'history'
+      tournamentTab: 'bracket', // 'bracket' | 'stats' | 'coronation'
+      teamCount: 4,
+      organizerName: '',
+      tournamentName: '',
+      draftTeams: [],
+      draftMatchups: [],
+      currentTournament: null,
+      role: null, // 'organizer' | 'viewer'
+      tournamentsCache: [],
+      unsubscribeCurrent: null,
+    };
+
+    // Fallback in-memory storage if firebaseConfig isn't present in environment
+    const localTournaments = new Map();
+
+    async function initCloud() {
+      const statusEl = document.getElementById('cloud-status');
+      if (!firebaseConfig) {
+        statusEl.innerHTML = `<span class="w-2 h-2 rounded-full bg-amber-400"></span><span>وضع محلي</span>`;
+        return;
+      }
+      try {
+        const app = initializeApp(firebaseConfig);
+        db = getFirestore(app);
+        auth = getAuth(app);
+
+        if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+          await signInWithCustomToken(auth, __initial_auth_token);
+        } else {
+          await signInAnonymously(auth);
+        }
+        currentUser = auth.currentUser;
+        useCloud = true;
+        statusEl.innerHTML = `<span class="w-2 h-2 rounded-full bg-emerald-400"></span><span>متصل سحابياً</span>`;
+        await loadHistoryFromCloud();
+      } catch (err) {
+        console.error("Firebase init error:", err);
+        statusEl.innerHTML = `<span class="w-2 h-2 rounded-full bg-red-400"></span><span>تعذر الاتصال</span>`;
+      }
+    }
+
+    function getTournamentsCollection() {
+      return collection(db, 'artifacts', appId, 'public', 'data', 'msk_tournaments');
+    }
+
+    function getTournamentDocRef(id) {
+      return doc(db, 'artifacts', appId, 'public', 'data', 'msk_tournaments', id);
+    }
+
+    async function saveTournamentToCloud(tournament) {
+      localTournaments.set(tournament.id, JSON.parse(JSON.stringify(tournament)));
+      if (!useCloud || !currentUser) return;
+      try {
+        await setDoc(getTournamentDocRef(tournament.id), tournament);
+      } catch (err) {
+        console.error("Save error:", err);
+        showToast('تعذر الحفظ السحابي، يرجى المحاولة مرة أخرى', 'error');
+      }
+    }
+
+    async function loadHistoryFromCloud() {
+      if (!useCloud || !currentUser) {
+        appState.tournamentsCache = Array.from(localTournaments.values());
+        return;
+      }
+      try {
+        const snap = await getDocs(getTournamentsCollection());
+        const list = [];
+        snap.forEach(d => list.push(d.data()));
+        list.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+        appState.tournamentsCache = list;
+        if (appState.view === 'history') render();
+      } catch (err) {
+        console.error("Load history error:", err);
+      }
+    }
+
+    function subscribeToTournament(id) {
+      if (appState.unsubscribeCurrent) {
+        appState.unsubscribeCurrent();
+        appState.unsubscribeCurrent = null;
+      }
+      if (!useCloud || !currentUser) return;
+      appState.unsubscribeCurrent = onSnapshot(
+        getTournamentDocRef(id),
+        (docSnap) => {
+          if (docSnap.exists()) {
+            appState.currentTournament = docSnap.data();
+            if (appState.view === 'tournament') {
+              renderTournamentContentOnly();
+            }
+          }
+        },
+        (error) => {
+          console.error("Snapshot error:", error);
+        }
+      );
+    }
+
+    // =========================================================================
+    // 2. UTILITY HELPERS
+    // =========================================================================
+    function generateCode(prefix) {
+      const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+      let result = '';
+      for (let i = 0; i < 4; i++) {
+        result += chars.charAt(Math.floor(Math.random() * chars.length));
+      }
+      return `${prefix}-${result}`;
+    }
+
+    function showToast(msg, type = 'info') {
+      const root = document.getElementById('toast-root');
+      const div = document.createElement('div');
+      const colors = {
+        info: 'bg-navy-800 border-gold-500 text-white',
+        success: 'bg-emerald-900 border-emerald-400 text-emerald-100',
+        error: 'bg-red-900 border-red-400 text-red-100',
+        warning: 'bg-amber-900 border-amber-400 text-amber-100',
+      };
+      div.className = `pointer-events-auto px-4 py-2.5 rounded-xl border text-xs sm:text-sm font-bold shadow-2xl text-center transition-all duration-300 ${colors[type] || colors.info}`;
+      div.textContent = msg;
+      root.appendChild(div);
+      setTimeout(() => {
+        div.style.opacity = '0';
+        div.style.transform = 'translateY(-10px)';
+        setTimeout(() => div.remove(), 300);
+      }, 3000);
+    }
+
+    function copyText(text, label = 'تم النسخ') {
+      const el = document.createElement('textarea');
+      el.value = text;
+      el.setAttribute('readonly', '');
+      el.style.position = 'absolute';
+      el.style.left = '-9999px';
+      document.body.appendChild(el);
+      el.select();
+      try {
+        document.execCommand('copy');
+        showToast(`${label}: ${text}`, 'success');
+      } catch (e) {
+        showToast('تعذر النسخ التلقائي', 'error');
+      }
+      document.body.removeChild(el);
+    }
+
+    function resizeImageToBase64(file, maxSize = 140) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = (e) => {
+          const img = new Image();
+          img.onload = () => {
+            const canvas = document.createElement('canvas');
+            let { width, height } = img;
+            if (width > height) {
+              if (width > maxSize) {
+                height = Math.round((height * maxSize) / width);
+                width = maxSize;
+              }
+            } else {
+              if (height > maxSize) {
+                width = Math.round((width * maxSize) / height);
+                height = maxSize;
+              }
+            }
+            canvas.width = width;
+            canvas.height = height;
+            const ctx = canvas.getContext('2d');
+            ctx.drawImage(img, 0, 0, width, height);
+            resolve(canvas.toDataURL('image/png', 0.85));
+          };
+          img.onerror = reject;
+          img.src = e.target.result;
+        };
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
+    }
+
+    function getTeamById(t, teamId) {
+      if (!t || !teamId) return null;
+      return t.teams.find(team => team.id === teamId) || null;
+    }
+
+    function getLogoHtml(team, sizeClass = 'w-8 h-8') {
+      if (team && team.logo) {
+        return `<img src="${team.logo}" alt="${team.name}" class="${sizeClass} rounded-full object-cover border border-gold-500/60 bg-navy-900 shrink-0" />`;
+      }
+      const initial = team && team.name ? team.name.trim().charAt(0) : '?';
+      return `<div class="${sizeClass} rounded-full bg-navy-700 border border-gold-500/60 flex items-center justify-center font-black text-gold-400 shrink-0 text-xs">${initial}</div>`;
+    }
+
+    function esc(str) {
+      if (str === undefined || str === null) return '';
+      return String(str).replace(/[&<>"']/g, m => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      }[m]));
+    }
+
+    // =========================================================================
+    // 3. DOUBLE ELIMINATION BRACKET ENGINE (4 & 8 TEAMS)
+    // =========================================================================
+    function createEmptyMatch(id, label, bracket, round, nextWin = null, nextLose = null) {
+      return {
+        id,
+        label,
+        bracket, // 'winners' | 'losers' | 'final'
+        round,
+        teamAId: null,
+        teamBId: null,
+        scoreA: null,
+        scoreB: null,
+        penA: null,
+        penB: null,
+        events: [], // { teamId, playerId, goals, assistPlayerId }
+        winnerId: null,
+        loserId: null,
+        completed: false,
+        nextWin, // { matchId, slot: 'A'|'B' }
+        nextLose, // { matchId, slot: 'A'|'B' }
+      };
+    }
+
+    function buildBracket(teamCount, firstRoundPairs) {
+      const matches = {};
+      if (teamCount === 4) {
+        matches['W1'] = createEmptyMatch('W1', 'نصف نهائي الفائزين 1', 'winners', 1, { matchId: 'WF', slot: 'A' }, { matchId: 'L1', slot: 'A' });
+        matches['W2'] = createEmptyMatch('W2', 'نصف نهائي الفائزين 2', 'winners', 1, { matchId: 'WF', slot: 'B' }, { matchId: 'L1', slot: 'B' });
+        matches['WF'] = createEmptyMatch('WF', 'نهائي مسار الفائزين', 'winners', 2, { matchId: 'GF', slot: 'A' }, { matchId: 'LF', slot: 'A' });
+        matches['L1'] = createEmptyMatch('L1', 'نصف نهائي الخاسرين', 'losers', 1, { matchId: 'LF', slot: 'B' }, null);
+        matches['LF'] = createEmptyMatch('LF', 'نهائي مسار الخاسرين', 'losers', 2, { matchId: 'GF', slot: 'B' }, null);
+        matches['GF'] = createEmptyMatch('GF', 'النهائي الكبير', 'final', 3, null, null);
+
+        matches['W1'].teamAId = firstRoundPairs[0][0];
+        matches['W1'].teamBId = firstRoundPairs[0][1];
+        matches['W2'].teamAId = firstRoundPairs[1][0];
+        matches['W2'].teamBId = firstRoundPairs[1][1];
+      } else {
+        // 8 Teams Double Elimination
+        matches['W1'] = createEmptyMatch('W1', 'ربع نهائي الفائزين 1', 'winners', 1, { matchId: 'WS1', slot: 'A' }, { matchId: 'LR1_1', slot: 'A' });
+        matches['W2'] = createEmptyMatch('W2', 'ربع نهائي الفائزين 2', 'winners', 1, { matchId: 'WS1', slot: 'B' }, { matchId: 'LR1_1', slot: 'B' });
+        matches['W3'] = createEmptyMatch('W3', 'ربع نهائي الفائزين 3', 'winners', 1, { matchId: 'WS2', slot: 'A' }, { matchId: 'LR1_2', slot: 'A' });
+        matches['W4'] = createEmptyMatch('W4', 'ربع نهائي الفائزين 4', 'winners', 1, { matchId: 'WS2', slot: 'B' }, { matchId: 'LR1_2', slot: 'B' });
+
+        matches['WS1'] = createEmptyMatch('WS1', 'نصف نهائي الفائزين 1', 'winners', 2, { matchId: 'WF', slot: 'A' }, { matchId: 'LR2_2', slot: 'B' });
+        matches['WS2'] = createEmptyMatch('WS2', 'نصف نهائي الفائزين 2', 'winners', 2, { matchId: 'WF', slot: 'B' }, { matchId: 'LR2_1', slot: 'B' });
+        matches['WF'] = createEmptyMatch('WF', 'نهائي مسار الفائزين', 'winners', 3, { matchId: 'GF', slot: 'A' }, { matchId: 'LF', slot: 'A' });
+
+        matches['LR1_1'] = createEmptyMatch('LR1_1', 'الجولة 1 خاسرين (أ)', 'losers', 1, { matchId: 'LR2_1', slot: 'A' }, null);
+        matches['LR1_2'] = createEmptyMatch('LR1_2', 'الجولة 1 خاسرين (ب)', 'losers', 1, { matchId: 'LR2_2', slot: 'A' }, null);
+        matches['LR2_1'] = createEmptyMatch('LR2_1', 'الجولة 2 خاسرين (أ)', 'losers', 2, { matchId: 'LS', slot: 'A' }, null);
+        matches['LR2_2'] = createEmptyMatch('LR2_2', 'الجولة 2 خاسرين (ب)', 'losers', 2, { matchId: 'LS', slot: 'B' }, null);
+        matches['LS'] = createEmptyMatch('LS', 'نصف نهائي الخاسرين', 'losers', 3, { matchId: 'LF', slot: 'B' }, null);
+        matches['LF'] = createEmptyMatch('LF', 'نهائي مسار الخاسرين', 'losers', 4, { matchId: 'GF', slot: 'B' }, null);
+
+        matches['GF'] = createEmptyMatch('GF', 'النهائي الكبير', 'final', 5, null, null);
+
+        ['W1', 'W2', 'W3', 'W4'].forEach((id, idx) => {
+          matches[id].teamAId = firstRoundPairs[idx][0];
+          matches[id].teamBId = firstRoundPairs[idx][1];
+        });
+      }
+      return matches;
+    }
+
+    function clearDownstreamIfNeeded(matches, matchId) {
+      const m = matches[matchId];
+      if (!m) return;
+      if (m.completed) {
+        m.completed = false;
+        m.scoreA = null; m.scoreB = null;
+        m.penA = null; m.penB = null;
+        m.events = [];
+        m.winnerId = null;
+        m.loserId = null;
+      }
+      if (m.nextWin) {
+        const nw = matches[m.nextWin.matchId];
+        if (nw) {
+          if (m.nextWin.slot === 'A') nw.teamAId = null;
+          else nw.teamBId = null;
+          clearDownstreamIfNeeded(matches, nw.id);
+        }
+      }
+      if (m.nextLose) {
+        const nl = matches[m.nextLose.matchId];
+        if (nl) {
+          if (m.nextLose.slot === 'A') nl.teamAId = null;
+          else nl.teamBId = null;
+          clearDownstreamIfNeeded(matches, nl.id);
+        }
+      }
+    }
+
+    function hasDownstreamCompleted(matches, matchId) {
+      const m = matches[matchId];
+      if (!m) return false;
+      const check = (nextRef) => {
+        if (!nextRef) return false;
+        const nm = matches[nextRef.matchId];
+        if (!nm) return false;
+        if (nm.completed) return true;
+        return hasDownstreamCompleted(matches, nm.id);
+      };
+      return check(m.nextWin) || check(m.nextLose);
+    }
+
+    function advanceTeamsFromMatch(tournament, matchId) {
+      const m = tournament.matches[matchId];
+      if (!m || !m.completed) return;
+
+      if (m.nextWin) {
+        const nw = tournament.matches[m.nextWin.matchId];
+        if (nw) {
+          if (m.nextWin.slot === 'A') nw.teamAId = m.winnerId;
+          else nw.teamBId = m.winnerId;
+        }
+      }
+      if (m.nextLose) {
+        const nl = tournament.matches[m.nextLose.matchId];
+        if (nl) {
+          if (m.nextLose.slot === 'A') nl.teamAId = m.loserId;
+          else nl.teamBId = m.loserId;
+        }
+      }
+
+      if (matchId === 'GF') {
+        tournament.status = 'completed';
+        tournament.championId = m.winnerId;
+        tournament.runnerUpId = m.loserId;
+        tournament.completedAt = Date.now();
+      } else {
+        tournament.status = 'active';
+        tournament.championId = null;
+        tournament.runnerUpId = null;
+      }
+    }
+
+    // =========================================================================
+    // 4. STATISTICS CALCULATOR
+    // =========================================================================
+    function computeStats(t) {
+      const teamStats = {};
+      t.teams.forEach(team => {
+        teamStats[team.id] = {
+          team,
+          mp: 0, w: 0, l: 0, gf: 0, ga: 0, gd: 0,
+        };
+      });
+
+      const playerGoals = {}; // playerId -> { player, team, goals }
+      const playerAssists = {}; // playerId -> { player, team, assists }
+
+      Object.values(t.matches).forEach(m => {
+        if (!m.completed || !m.teamAId || !m.teamBId) return;
+        const a = teamStats[m.teamAId];
+        const b = teamStats[m.teamBId];
+        if (a && b) {
+          a.mp++; b.mp++;
+          a.gf += m.scoreA; a.ga += m.scoreB;
+          b.gf += m.scoreB; b.ga += m.scoreA;
+          if (m.winnerId === m.teamAId) { a.w++; b.l++; }
+          else { b.w++; a.l++; }
+        }
+        (m.events || []).forEach(ev => {
+          const team = getTeamById(t, ev.teamId);
+          if (!team) return;
+          if (ev.playerId && ev.goals > 0) {
+            const p = team.players.find(pl => pl.id === ev.playerId);
+            if (p) {
+              if (!playerGoals[p.id]) playerGoals[p.id] = { player: p, team, goals: 0 };
+              playerGoals[p.id].goals += Number(ev.goals);
+            }
+          }
+          if (ev.assistPlayerId) {
+            const ap = team.players.find(pl => pl.id === ev.assistPlayerId);
+            if (ap) {
+              if (!playerAssists[ap.id]) playerAssists[ap.id] = { player: ap, team, assists: 0 };
+              playerAssists[ap.id].assists += 1;
+            }
+          }
+        });
+      });
+
+      const standings = Object.values(teamStats).map(s => ({
+        ...s,
+        gd: s.gf - s.ga,
+      })).sort((x, y) => {
+        if (y.w !== x.w) return y.w - x.w;
+        if (y.gd !== x.gd) return y.gd - x.gd;
+        return y.gf - x.gf;
+      });
+
+      const topScorers = Object.values(playerGoals).sort((a, b) => b.goals - a.goals);
+      const topAssists = Object.values(playerAssists).sort((a, b) => b.assists - a.assists);
+
+      // Suggest Best GK (from team with fewest GA among played, or champion's GK)
+      let bestGk = t.awards?.bestGk || null;
+      if (!bestGk) {
+        const played = standings.filter(s => s.mp > 0).sort((a, b) => a.ga - b.ga);
+        for (const s of played) {
+          const gk = s.team.players.find(p => p.position === 'حارس مرمى');
+          if (gk) {
+            bestGk = { playerId: gk.id, name: gk.name, teamName: s.team.name, teamLogo: s.team.logo || '' };
+            break;
+          }
+        }
+      }
+
+      // Suggest Best Player (top scorer or champion captain)
+      let bestPlayer = t.awards?.bestPlayer || null;
+      if (!bestPlayer) {
+        if (topScorers.length > 0) {
+          const ts = topScorers[0];
+          bestPlayer = { playerId: ts.player.id, name: ts.player.name, teamName: ts.team.name, teamLogo: ts.team.logo || '' };
+        } else if (t.championId) {
+          const ct = getTeamById(t, t.championId);
+          const cap = ct?.players.find(p => p.isCaptain) || ct?.players[0];
+          if (cap) bestPlayer = { playerId: cap.id, name: cap.name, teamName: ct.name, teamLogo: ct.logo || '' };
+        }
+      }
+
+      return { standings, topScorers, topAssists, bestGk, bestPlayer };
+    }
+
+    // =========================================================================
+    // 5. NAVIGATION & VIEW RENDERERS
+    // =========================================================================
+    window.navigateHome = function () {
+      stopConfetti();
+      if (appState.unsubscribeCurrent) {
+        appState.unsubscribeCurrent();
+        appState.unsubscribeCurrent = null;
+      }
+      appState.view = 'home';
+      appState.currentTournament = null;
+      appState.role = null;
+      render();
+    };
+
+    window.startNewTournament = function (count) {
+      appState.teamCount = count;
+      appState.tournamentName = '';
+      appState.organizerName = '';
+      appState.draftTeams = Array.from({ length: count }, (_, i) => ({
+        id: `T${i + 1}_${Date.now()}_${i}`,
+        name: '',
+        logo: '',
+        players: [
+          { id: `P${i}_1_${Date.now()}`, name: '', position: 'حارس مرمى', isCaptain: true },
+        ],
+      }));
+      appState.view = 'register';
+      render();
+      window.scrollTo(0, 0);
+    };
+
+    window.openHistoryView = async function () {
+      appState.view = 'history';
+      render();
+      await loadHistoryFromCloud();
+      render();
+    };
+
+    function render() {
+      const container = document.getElementById('app-container');
+      stopConfetti();
+      switch (appState.view) {
+        case 'home':
+          container.innerHTML = renderHomeView();
+          break;
+        case 'register':
+          container.innerHTML = renderRegisterView();
+          break;
+        case 'matchups':
+          container.innerHTML = renderMatchupsView();
+          break;
+        case 'tournament':
+          container.innerHTML = renderTournamentShell();
+          renderTournamentContentOnly();
+          break;
+        case 'history':
+          container.innerHTML = renderHistoryView();
+          break;
+      }
+    }
+
+    // ---- VIEW 1: HOME ----
+    function renderHomeView() {
+      return `
+        <div class="max-w-lg mx-auto pt-4 sm:pt-8 space-y-5">
+          <!-- Hero Welcome Card -->
+          <div class="card-navy rounded-3xl p-6 text-center shadow-2xl relative overflow-hidden">
+            <div class="absolute -top-12 -left-12 w-32 h-32 rounded-full bg-gold-500/10 blur-2xl"></div>
+            <div class="absolute -bottom-12 -right-12 w-32 h-32 rounded-full bg-gold-500/10 blur-2xl"></div>
+
+            <div class="flex justify-center mb-4">
+              <svg class="w-24 h-24 drop-shadow-xl" viewBox="0 0 100 100" fill="none">
+                <defs>
+                  <linearGradient id="heroGold" x1="0" y1="0" x2="100" y2="100" gradientUnits="userSpaceOnUse">
+                    <stop offset="0%" stop-color="#fce38a"/>
+                    <stop offset="50%" stop-color="#f5c518"/>
+                    <stop offset="100%" stop-color="#b5952f"/>
+                  </linearGradient>
+                </defs>
+                <path d="M50 4 L90 18 V52 C90 74 72 89 50 96 C28 89 10 74 10 52 V18 L50 4Z" fill="#0a192f" stroke="url(#heroGold)" stroke-width="5"/>
+                <circle cx="50" cy="30" r="7" fill="url(#heroGold)"/>
+                <text x="50" y="64" text-anchor="middle" fill="url(#heroGold)" font-family="Cairo, Arial, sans-serif" font-weight="900" font-size="28">MSK</text>
+              </svg>
+            </div>
+
+            <h1 class="text-xl sm:text-2xl font-black gold-text leading-snug mb-2">
+              مرحباً بكم في موقع MSK لتنظيم البطولات.
+            </h1>
+            <p class="text-xs sm:text-sm text-gray-300 leading-relaxed">
+              منصة احترافية بنظام الإقصاء المزدوج (Double Elimination) مع تتبع كامل للإحصائيات والهدافين والتتويج وتصدير الصور.
+            </p>
+          </div>
+
+          <!-- Create Tournament Buttons -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <button onclick="startNewTournament(4)" class="btn-gold rounded-2xl py-4 px-5 flex items-center justify-center gap-3 text-base shadow-lg">
+              <i class="fa-solid fa-trophy text-xl"></i>
+              <span>تنظيم بطولة 4 فرق</span>
+            </button>
+            <button onclick="startNewTournament(8)" class="btn-gold rounded-2xl py-4 px-5 flex items-center justify-center gap-3 text-base shadow-lg">
+              <i class="fa-solid fa-crown text-xl"></i>
+              <span>تنظيم بطولة 8 فرق</span>
+            </button>
+          </div>
+
+          <!-- Code Entry Box -->
+          <div class="card-navy rounded-2xl p-5 space-y-3 shadow-xl">
+            <div class="flex items-center gap-2 text-gold-400 font-bold text-sm">
+              <i class="fa-solid fa-key"></i>
+              <span>الدخول إلى بطولة عبر الكود</span>
+            </div>
+            <p class="text-[11px] text-gray-300">أدخل كود المشاهدة للمتابعة فقط، أو كود التحكم الخاص بالمنظم للتعديل.</p>
+            <div class="flex gap-2">
+              <input id="join-code-input" type="text" placeholder="مثال: MSK-VIEW-XXXX"
+                class="flex-1 bg-navy-900 border border-gold-500/40 rounded-xl px-3.5 py-3 text-sm text-white placeholder-gray-400 focus:outline-none focus:border-gold-400 uppercase text-center tracking-wider font-bold" />
+              <button onclick="joinTournamentByCode()" class="btn-navy rounded-xl px-5 py-3 text-sm shrink-0">
+                دخول
+              </button>
+            </div>
+          </div>
+
+          <!-- History Button -->
+          <button onclick="openHistoryView()" class="w-full card-navy hover:border-gold-400 transition rounded-2xl p-4 flex items-center justify-between shadow-lg">
+            <div class="flex items-center gap-3">
+              <div class="w-10 h-10 rounded-xl bg-gold-500/15 border border-gold-500/40 flex items-center justify-center text-gold-400">
+                <i class="fa-solid fa-clock-rotate-left text-lg"></i>
+              </div>
+              <div class="text-right">
+                <div class="font-bold text-sm text-white">سجل البطولات السابقة</div>
+                <div class="text-[11px] text-gray-400">استعرض الأبطال والنتائج المحفوظة</div>
+              </div>
+            </div>
+            <i class="fa-solid fa-chevron-left text-gold-400"></i>
+          </button>
+        </div>
+      `;
+    }
+
+    window.joinTournamentByCode = async function () {
+      const input = document.getElementById('join-code-input');
+      const code = (input?.value || '').trim().toUpperCase();
+      if (!code) {
+        showToast('يرجى إدخال كود البطولة أولاً', 'warning');
+        return;
+      }
+      showToast('جاري البحث عن البطولة...', 'info');
+      await loadHistoryFromCloud();
+      const found = appState.tournamentsCache.find(
+        t => (t.watchCode || '').toUpperCase() === code || (t.organizerCode || '').toUpperCase() === code
+      );
+      if (!found) {
+        showToast('الكود غير صحيح أو البطولة غير موجودة', 'error');
+        return;
+      }
+      appState.currentTournament = found;
+      appState.role = (found.organizerCode || '').toUpperCase() === code ? 'organizer' : 'viewer';
+      appState.view = 'tournament';
+      appState.tournamentTab = found.status === 'completed' ? 'coronation' : 'bracket';
+      subscribeToTournament(found.id);
+      render();
+      showToast(
+        appState.role === 'organizer' ? 'تم الدخول بصلاحية المنظم الكاملة' : 'تم الدخول بوضع المشاهدة فقط',
+        'success'
+      );
+    };
+
+    // ---- VIEW 2: TEAM REGISTRATION ----
+    function renderRegisterView() {
+      const teamsHtml = appState.draftTeams.map((team, tIdx) => `
+        <div class="card-navy rounded-2xl p-4 space-y-3 shadow-lg">
+          <div class="flex items-center justify-between border-b border-gold-500/20 pb-2.5">
+            <span class="text-xs font-black px-2.5 py-1 rounded-full bg-gold-500/20 text-gold-400 border border-gold-500/30">
+              الفريق ${tIdx + 1}
+            </span>
+          </div>
+
+          <!-- Logo Upload & Club Name -->
+          <div class="flex items-center gap-3">
+            <label class="cursor-pointer relative group shrink-0">
+              <div id="team-logo-preview-${tIdx}">
+                ${getLogoHtml(team, 'w-14 h-14')}
+              </div>
+              <div class="absolute -bottom-1 -left-1 w-6 h-6 rounded-full gold-gradient text-navy-900 flex items-center justify-center text-[10px] shadow">
+                <i class="fa-solid fa-camera"></i>
+              </div>
+              <input type="file" accept="image/*" class="hidden" onchange="handleTeamLogoUpload(${tIdx}, this)" />
+            </label>
+            <div class="flex-1">
+              <label class="block text-[11px] text-gray-300 mb-1">اسم النادي</label>
+              <input type="text" value="${esc(team.name)}" oninput="updateTeamName(${tIdx}, this.value)"
+                placeholder="أدخل اسم النادي"
+                class="w-full bg-navy-900 border border-gold-500/30 rounded-xl px-3 py-2.5 text-sm text-white placeholder-gray-500 focus:outline-none focus:border-gold-400" />
+            </div>
+          </div>
+
+          <!-- Players List -->
+          <div class="space-y-2 pt-1">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold text-gold-300">اللاعبون (${team.players.length})</span>
+              <button type="button" onclick="addPlayerToDraft(${tIdx})"
+                class="text-[11px] font-bold px-2.5 py-1 rounded-lg bg-navy-700 text-gold-400 border border-gold-500/30 hover:bg-navy-600">
+                <i class="fa-solid fa-plus ml-1"></i>إضافة لاعب
+              </button>
+            </div>
+            <div class="space-y-2 max-h-60 overflow-y-auto pl-1">
+              ${team.players.map((p, pIdx) => `
+                <div class="bg-navy-900/90 border border-gold-500/15 rounded-xl p-2 flex flex-col gap-1.5">
+                  <div class="flex items-center gap-1.5">
+                    <input type="text" value="${esc(p.name)}" oninput="updatePlayerField(${tIdx}, ${pIdx}, 'name', this.value)"
+                      placeholder="اسم اللاعب ${pIdx + 1}"
+                      class="flex-1 bg-navy-800 border border-gray-700 rounded-lg px-2.5 py-1.5 text-xs text-white focus:outline-none focus:border-gold-400" />
+                    ${team.players.length > 1 ? `
+                      <button type="button" onclick="removePlayerFromDraft(${tIdx}, ${pIdx})" class="text-red-400 hover:text-red-300 px-1.5 py-1">
+                        <i class="fa-solid fa-trash-can text-xs"></i>
+                      </button>
+                    ` : ''}
+                  </div>
+                  <div class="flex items-center justify-between gap-2">
+                    <select onchange="updatePlayerField(${tIdx}, ${pIdx}, 'position', this.value)"
+                      class="bg-navy-800 border border-gray-700 rounded-lg px-2 py-1 text-[11px] text-gray-200 focus:outline-none focus:border-gold-400">
+                      ${['حارس مرمى', 'دفاع', 'وسط', 'هجوم'].map(pos => `<option value="${pos}" ${p.position === pos ? 'selected' : ''}>${pos}</option>`).join('')}
+                    </select>
+                    <button type="button" onclick="setTeamCaptain(${tIdx}, ${pIdx})"
+                      class="text-[10px] font-bold px-2.5 py-1 rounded-full flex items-center gap-1 transition ${p.isCaptain ? 'bg-gold-500 text-navy-900' : 'bg-navy-800 text-gray-400 border border-gray-700'}">
+                      <i class="fa-solid fa-copyright"></i>
+                      <span>${p.isCaptain ? 'الكابتن' : 'تعيين كابتن'}</span>
+                    </button>
+                  </div>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+        </div>
+      `).join('');
+
+      return `
+        <div class="space-y-4 pb-6">
+          <div class="flex items-center justify-between gap-2">
+            <div>
+              <h2 class="text-lg sm:text-xl font-black gold-text">تسجيل فرق البطولة (${appState.teamCount} فرق)</h2>
+              <p class="text-[11px] text-gray-300">أضف بيانات المنظم والشعارات واللاعبين واختر كابتناً واحداً لكل فريق.</p>
+            </div>
+            <button onclick="navigateHome()" class="btn-navy text-xs px-3 py-2 rounded-xl shrink-0">رجوع</button>
+          </div>
+
+          <!-- Organizer & Tournament Info -->
+          <div class="card-navy rounded-2xl p-4 grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-bold text-gold-300 mb-1">اسم المنظم (بدون بريد أو كلمة مرور)</label>
+              <input id="org-name-input" type="text" value="${esc(appState.organizerName)}" oninput="appState.organizerName = this.value"
+                placeholder="مثال: محمد مسيكة"
+                class="w-full bg-navy-900 border border-gold-500/40 rounded-xl px-3 py-2.5 text-sm text-white focus:outline-none focus:border-gold-400" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-gold-300 mb-1">اسم البطولة</label>
+              <input id="tourn-name-input" type="text" value="${esc(appState.tournamentName)}" oninput="appState.tournamentName = this.value"
+                placeholder="مثال: كأس MSK الرمضاني"
+                class="w-full bg-navy-900 border border-gold-500/40 rounded-xl px-3 py-2.5 text-sm text-white focus:outline-none focus:border-gold-400" />
+            </div>
+          </div>
+
+          <!-- Demo Fill Button for convenience -->
+          <div class="flex justify-end">
+            <button type="button" onclick="fillDemoTeams()" class="text-[11px] font-bold px-3 py-1.5 rounded-xl bg-navy-800 border border-gold-500/30 text-gold-300 hover:bg-navy-700">
+              <i class="fa-solid fa-wand-magic-sparkles ml-1"></i>تعبئة أسماء تجريبية سريعة
+            </button>
+          </div>
+
+          <!-- Teams Grid -->
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            ${teamsHtml}
+          </div>
+
+          <!-- Proceed Button -->
+          <div class="pt-2">
+            <button onclick="proceedToMatchups()" class="w-full btn-gold rounded-2xl py-3.5 text-base flex items-center justify-center gap-2">
+              <span>التالي: اختيار المواجهات الأولى</span>
+              <i class="fa-solid fa-arrow-left"></i>
+            </button>
+          </div>
+        </div>
+      `;
+    }
+
+    window.updateTeamName = (tIdx, val) => { appState.draftTeams[tIdx].name = val; };
+    window.updatePlayerField = (tIdx, pIdx, field, val) => { appState.draftTeams[tIdx].players[pIdx][field] = val; };
+
+    window.handleTeamLogoUpload = async (tIdx, input) => {
+      const file = input.files?.[0];
+      if (!file) return;
+      try {
+        const base64 = await resizeImageToBase64(file, 140);
+        appState.draftTeams[tIdx].logo = base64;
+        const preview = document.getElementById(`team-logo-preview-${tIdx}`);
+        if (preview) preview.innerHTML = getLogoHtml(appState.draftTeams[tIdx], 'w-14 h-14');
+        showToast('تم رفع الشعار وتصغيره بنجاح', 'success');
+      } catch (e) {
+        showToast('تعذر قراءة الصورة', 'error');
+      }
+    };
+
+    window.addPlayerToDraft = (tIdx) => {
+      const team = appState.draftTeams[tIdx];
+      team.players.push({
+        id: `P${tIdx}_${team.players.length + 1}_${Date.now()}`,
+        name: '',
+        position: 'هجوم',
+        isCaptain: team.players.length === 0,
+      });
+      render();
+    };
+
+    window.removePlayerFromDraft = (tIdx, pIdx) => {
+      const team = appState.draftTeams[tIdx];
+      const wasCap = team.players[pIdx].isCaptain;
+      team.players.splice(pIdx, 1);
+      if (wasCap && team.players.length > 0) team.players[0].isCaptain = true;
+      render();
+    };
+
+    window.setTeamCaptain = (tIdx, pIdx) => {
+      appState.draftTeams[tIdx].players.forEach((p, idx) => { p.isCaptain = idx === pIdx; });
+      render();
+    };
+
+    window.fillDemoTeams = () => {
+      const demoNames = ['ريال مدريد', 'برشلونة', 'مانشستر سيتي', 'بايرن ميونخ', 'ليفربول', 'باريس سان جيرمان', 'إنتر ميلان', 'أرسنال'];
+      appState.organizerName = appState.organizerName || 'محمد مسيكة';
+      appState.tournamentName = appState.tournamentName || `بطولة MSK (${appState.teamCount} فرق)`;
+      appState.draftTeams.forEach((t, i) => {
+        if (!t.name) t.name = demoNames[i % demoNames.length];
+        t.players = [
+          { id: `P${i}_1_${Date.now()}`, name: `حارس ${t.name}`, position: 'حارس مرمى', isCaptain: false },
+          { id: `P${i}_2_${Date.now()}`, name: `مدافع ${i + 1}`, position: 'دفاع', isCaptain: false },
+          { id: `P${i}_3_${Date.now()}`, name: `صانع ألعاب ${i + 1}`, position: 'وسط', isCaptain: true },
+          { id: `P${i}_4_${Date.now()}`, name: `مهاجم ${i + 1}`, position: 'هجوم', isCaptain: false },
+        ];
+      });
+      render();
+      showToast('تمت تعبئة البيانات التجريبية', 'success');
+    };
+
+    window.proceedToMatchups = () => {
+      if (!appState.organizerName.trim()) {
+        showToast('يرجى كتابة اسم المنظم', 'warning');
+        return;
+      }
+      if (!appState.tournamentName.trim()) {
+        appState.tournamentName = `بطولة MSK (${appState.teamCount} فرق)`;
+      }
+      for (let i = 0; i < appState.draftTeams.length; i++) {
+        const t = appState.draftTeams[i];
+        if (!t.name.trim()) {
+          showToast(`يرجى إدخال اسم النادي للفريق رقم ${i + 1}`, 'warning');
+          return;
+        }
+        const validPlayers = t.players.filter(p => p.name.trim());
+        if (validPlayers.length === 0) {
+          showToast(`يرجى إضافة لاعب واحد على الأقل لنادي ${t.name}`, 'warning');
+          return;
+        }
+        t.players = validPlayers;
+        if (!t.players.some(p => p.isCaptain)) t.players[0].isCaptain = true;
+      }
+
+      // Initialize default pairs
+      const numPairs = appState.teamCount / 2;
+      appState.draftMatchups = Array.from({ length: numPairs }, (_, i) => [
+        appState.draftTeams[i * 2].id,
+        appState.draftTeams[i * 2 + 1].id,
+      ]);
+      appState.view = 'matchups';
+      render();
+      window.scrollTo(0, 0);
+    };
+
+    // ---- VIEW 3: MANUAL MATCHUPS ----
+    function renderMatchupsView() {
+      const numPairs = appState.teamCount / 2;
+      const teamOptions = (selectedId) =>
+        appState.draftTeams.map(t => `<option value="${t.id}" ${t.id === selectedId ? 'selected' : ''}>${esc(t.name)}</option>`).join('');
+
+      return `
+        <div class="max-w-xl mx-auto space-y-4">
+          <div class="flex items-center justify-between">
+            <div>
+              <h2 class="text-lg font-black gold-text">تحديد مواجهات الجولة الأولى</h2>
+              <p class="text-[11px] text-gray-300">اختر يدوياً من يواجه من في بداية مسار الفائزين.</p>
+            </div>
+            <button onclick="appState.view='register'; render();" class="btn-navy text-xs px-3 py-2 rounded-xl">رجوع</button>
+          </div>
+
+          <div class="space-y-3">
+            ${Array.from({ length: numPairs }, (_, i) => `
+              <div class="card-navy rounded-2xl p-4 space-y-2.5">
+                <div class="text-xs font-bold text-gold-400">المواجهة ${i + 1}</div>
+                <div class="flex items-center gap-2">
+                  <select onchange="appState.draftMatchups[${i}][0] = this.value"
+                    class="flex-1 bg-navy-900 border border-gold-500/40 rounded-xl px-3 py-2.5 text-sm text-white">
+                    ${teamOptions(appState.draftMatchups[i][0])}
+                  </select>
+                  <span class="font-black text-gold-400 text-xs px-1">VS</span>
+                  <select onchange="appState.draftMatchups[${i}][1] = this.value"
+                    class="flex-1 bg-navy-900 border border-gold-500/40 rounded-xl px-3 py-2.5 text-sm text-white">
+                    ${teamOptions(appState.draftMatchups[i][1])}
+                  </select>
+                </div>
+              </div>
+            `).join('')}
+          </div>
+
+          <button onclick="createTournamentNow()" class="w-full btn-gold rounded-2xl py-3.5 text-base flex items-center justify-center gap-2">
+            <i class="fa-solid fa-play"></i>
+            <span>انطلاق البطولة وإنشاء الأكواد</span>
+          </button>
+        </div>
+      `;
+    }
+
+    window.createTournamentNow = async () => {
+      const used = new Set();
+      for (const pair of appState.draftMatchups) {
+        if (pair[0] === pair[1]) {
+          showToast('لا يمكن أن يواجه الفريق نفسه!', 'error');
+          return;
+        }
+        if (used.has(pair[0]) || used.has(pair[1])) {
+          showToast('تم تكرار أحد الفرق في أكثر من مواجهة!', 'error');
+          return;
+        }
+        used.add(pair[0]);
+        used.add(pair[1]);
+      }
+
+      const id = `MSK_${Date.now()}`;
+      const tournament = {
+        id,
+        name: appState.tournamentName.trim(),
+        organizerName: appState.organizerName.trim(),
+        organizerCode: generateCode('MSK-ORG'),
+        watchCode: generateCode('MSK-VIEW'),
+        teamCount: appState.teamCount,
+        teams: appState.draftTeams,
+        matches: buildBracket(appState.teamCount, appState.draftMatchups),
+        status: 'active',
+        championId: null,
+        runnerUpId: null,
+        awards: { bestGk: null, bestPlayer: null },
+        createdAt: Date.now(),
+        completedAt: null,
+      };
+
+      await saveTournamentToCloud(tournament);
+      appState.currentTournament = tournament;
+      appState.role = 'organizer';
+      appState.view = 'tournament';
+      appState.tournamentTab = 'bracket';
+      subscribeToTournament(id);
+      render();
+      showCodesModal(tournament);
+    };
+
+    function showCodesModal(t) {
+      const root = document.getElementById('modal-root');
+      root.innerHTML = `
+        <div class="fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+          <div class="card-navy rounded-3xl p-6 max-w-md w-full space-y-4 shadow-2xl border-2 border-gold-500/50">
+            <div class="text-center space-y-1">
+              <div class="w-12 h-12 rounded-full gold-gradient text-navy-900 flex items-center justify-center mx-auto text-xl mb-2">
+                <i class="fa-solid fa-key"></i>
+              </div>
+              <h3 class="text-lg font-black gold-text">أكواد الدخول للبطولة</h3>
+              <p class="text-xs text-gray-300">احتفظ بهذه الأكواد لمشاركة البطولة والتحكم بها من أي جهاز.</p>
+            </div>
+
+            <div class="space-y-3">
+              <div class="bg-navy-900 border border-gold-500/40 rounded-2xl p-3 flex items-center justify-between gap-2">
+                <div>
+                  <div class="text-[11px] text-gold-300 font-bold">كود التحكم (للمنظم فقط)</div>
+                  <div class="text-base font-black text-white tracking-widest">${t.organizerCode}</div>
+                </div>
+                <button onclick="copyText('${t.organizerCode}', 'تم نسخ كود التحكم')" class="btn-gold text-xs px-3 py-2 rounded-xl">نسخ</button>
+              </div>
+              <div class="bg-navy-900 border border-emerald-500/40 rounded-2xl p-3 flex items-center justify-between gap-2">
+                <div>
+                  <div class="text-[11px] text-emerald-300 font-bold">كود المشاهدة (للمشاركين والجمهور)</div>
+                  <div class="text-base font-black text-white tracking-widest">${t.watchCode}</div>
+                </div>
+                <button onclick="copyText('${t.watchCode}', 'تم نسخ كود المشاهدة')" class="bg-emerald-500 text-navy-950 font-black text-xs px-3 py-2 rounded-xl">نسخ</button>
+              </div>
+            </div>
+
+            <button onclick="closeModal()" class="w-full btn-navy rounded-xl py-2.5 text-sm">إغلاق والمتابعة</button>
+          </div>
+        </div>
+      `;
+    }
+
+    window.closeModal = () => { document.getElementById('modal-root').innerHTML = ''; };
+
+    // ---- VIEW 4: TOURNAMENT DASHBOARD (BRACKET / STATS / CORONATION) ----
+    function renderTournamentShell() {
+      const t = appState.currentTournament;
+      if (!t) return '';
+      const isOrg = appState.role === 'organizer';
+      return `
+        <div class="space-y-4">
+          <!-- Tournament Header -->
+          <div class="card-navy rounded-2xl p-3.5 sm:p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div class="flex items-center justify-between sm:block">
+              <div>
+                <h2 class="text-base sm:text-xl font-black gold-text">${esc(t.name)}</h2>
+                <div class="text-[11px] text-gray-300 flex items-center gap-2 mt-0.5">
+                  <span>المنظم: <strong class="text-white">${esc(t.organizerName)}</strong></span>
+                  <span>•</span>
+                  <span class="${isOrg ? 'text-gold-400' : 'text-emerald-400'} font-bold">
+                    ${isOrg ? 'وضع التحكم' : 'وضع المشاهدة فقط'}
+                  </span>
+                </div>
+              </div>
+            </div>
+            <div class="flex items-center gap-2 flex-wrap">
+              ${isOrg ? `
+                <button onclick="showCodesModal(appState.currentTournament)" class="text-[11px] font-bold px-3 py-1.5 rounded-xl bg-gold-500/15 border border-gold-500/50 text-gold-300">
+                  <i class="fa-solid fa-key ml-1"></i>الأكواد
+                </button>
+              ` : `
+                <button onclick="copyText('${t.watchCode}', 'تم نسخ كود المشاهدة')" class="text-[11px] font-bold px-3 py-1.5 rounded-xl bg-emerald-500/15 border border-emerald-500/40 text-emerald-300">
+                  <i class="fa-solid fa-share-nodes ml-1"></i>${t.watchCode}
+                </button>
+              `}
+              <button onclick="navigateHome()" class="text-[11px] font-bold px-3 py-1.5 rounded-xl bg-navy-800 border border-gray-600 text-gray-200">
+                الرئيسية
+              </button>
+            </div>
+          </div>
+
+          <!-- Tabs -->
+          <div class="grid grid-cols-3 gap-2">
+            <button onclick="switchTournamentTab('bracket')" id="tab-btn-bracket"
+              class="py-2.5 rounded-xl text-xs sm:text-sm font-bold transition border">
+              <i class="fa-solid fa-sitemap ml-1"></i>المخطط
+            </button>
+            <button onclick="switchTournamentTab('stats')" id="tab-btn-stats"
+              class="py-2.5 rounded-xl text-xs sm:text-sm font-bold transition border">
+              <i class="fa-solid fa-chart-simple ml-1"></i>الإحصائيات
+            </button>
+            <button onclick="switchTournamentTab('coronation')" id="tab-btn-coronation"
+              class="py-2.5 rounded-xl text-xs sm:text-sm font-bold transition border">
+              <i class="fa-solid fa-trophy ml-1"></i>التتويج
+            </button>
+          </div>
+
+          <div id="tournament-tab-content"></div>
+        </div>
+      `;
+    }
+
+    window.switchTournamentTab = (tab) => {
+      appState.tournamentTab = tab;
+      stopConfetti();
+      renderTournamentContentOnly();
+    };
+
+    function renderTournamentContentOnly() {
+      const t = appState.currentTournament;
+      if (!t) return;
+      ['bracket', 'stats', 'coronation'].forEach(tab => {
+        const btn = document.getElementById(`tab-btn-${tab}`);
+        if (!btn) return;
+        if (appState.tournamentTab === tab) {
+          btn.className = 'py-2.5 rounded-xl text-xs sm:text-sm font-black transition border gold-gradient text-navy-950 border-gold-400 shadow';
+        } else {
+          btn.className = 'py-2.5 rounded-xl text-xs sm:text-sm font-bold transition border bg-navy-800 text-gray-300 border-gold-500/20 hover:border-gold-400';
+        }
+      });
+
+      const content = document.getElementById('tournament-tab-content');
+      if (!content) return;
+
+      if (appState.tournamentTab === 'bracket') {
+        content.innerHTML = renderBracketTab(t);
+      } else if (appState.tournamentTab === 'stats') {
+        content.innerHTML = renderStatsTab(t);
+      } else if (appState.tournamentTab === 'coronation') {
+        content.innerHTML = renderCoronationTab(t);
+        if (t.status === 'completed') startConfetti();
+      }
+    }
+
+    function renderMatchCardHtml(t, matchId) {
+      const m = t.matches[matchId];
+      if (!m) return '';
+      const teamA = getTeamById(t, m.teamAId);
+      const teamB = getTeamById(t, m.teamBId);
+      const statusClass = m.completed ? 'completed' : (teamA && teamB ? 'active' : 'pending');
+      const winA = m.completed && m.winnerId === m.teamAId;
+      const winB = m.completed && m.winnerId === m.teamBId;
+
+      return `
+        <div onclick="openMatchModal('${m.id}')" class="match-card ${statusClass} p-2.5 cursor-pointer select-none">
+          <div class="flex items-center justify-between text-[10px] mb-1.5 border-b border-gold-500/15 pb-1">
+            <span class="font-bold text-gold-300">${esc(m.label)}</span>
+            ${m.completed
+              ? '<span class="text-emerald-400 font-bold">انتهت</span>'
+              : (teamA && teamB ? '<span class="text-amber-300 font-bold">جاهزة</span>' : '<span class="text-gray-400">بانتظار</span>')
+            }
+          </div>
+
+          <div class="space-y-1.5">
+            <div class="flex items-center justify-between gap-2 ${winA ? 'text-emerald-300 font-black' : 'text-white'}">
+              <div class="flex items-center gap-1.5 min-w-0">
+                ${getLogoHtml(teamA, 'w-6 h-6')}
+                <span class="text-xs truncate">${teamA ? esc(teamA.name) : '—'}</span>
+              </div>
+              <span class="text-sm font-black px-1.5 py-0.5 rounded bg-navy-900 min-w-[26px] text-center">
+                ${m.completed ? m.scoreA : '-'}
+              </span>
+            </div>
+
+            <div class="flex items-center justify-between gap-2 ${winB ? 'text-emerald-300 font-black' : 'text-white'}">
+              <div class="flex items-center gap-1.5 min-w-0">
+                ${getLogoHtml(teamB, 'w-6 h-6')}
+                <span class="text-xs truncate">${teamB ? esc(teamB.name) : '—'}</span>
+              </div>
+              <span class="text-sm font-black px-1.5 py-0.5 rounded bg-navy-900 min-w-[26px] text-center">
+                ${m.completed ? m.scoreB : '-'}
+              </span>
+            </div>
+          </div>
+
+          ${m.completed && m.penA !== null && m.penB !== null ? `
+            <div class="text-[10px] text-center text-gold-300 mt-1.5 bg-navy-900/70 rounded py-0.5">
+              ترجيح: ${m.penA} - ${m.penB}
+            </div>
+          ` : ''}
+        </div>
+      `;
+    }
+
+    function renderBracketTab(t) {
+      if (t.teamCount === 4) {
+        return `
+          <div class="space-y-5">
+            <p class="text-[11px] text-gray-300 text-center">
+              اضغط على أي مباراة ${appState.role === 'organizer' ? 'لتسجيل أو تعديل النتيجة' : 'لعرض التفاصيل والأهداف'}.
+            </p>
+            <!-- Winners Bracket -->
+            <div class="card-navy rounded-2xl p-3.5 space-y-3">
+              <div class="flex items-center gap-2 text-gold-400 font-black text-sm">
+                <i class="fa-solid fa-crown"></i><span>مسار الفائزين (Winners Bracket)</span>
+              </div>
+              <div class="bracket-scroll pb-2">
+                <div class="flex items-center gap-5 min-w-max">
+                  <div class="flex flex-col gap-4">
+                    ${renderMatchCardHtml(t, 'W1')}
+                    ${renderMatchCardHtml(t, 'W2')}
+                  </div>
+                  <div class="text-gold-400 text-lg"><i class="fa-solid fa-arrow-left"></i></div>
+                  <div>${renderMatchCardHtml(t, 'WF')}</div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Losers Bracket -->
+            <div class="card-navy rounded-2xl p-3.5 space-y-3 border-amber-500/30">
+              <div class="flex items-center gap-2 text-amber-400 font-black text-sm">
+                <i class="fa-solid fa-rotate-left"></i><span>مسار الخاسرين (Losers Bracket)</span>
+              </div>
+              <div class="bracket-scroll pb-2">
+                <div class="flex items-center gap-5 min-w-max">
+                  <div>${renderMatchCardHtml(t, 'L1')}</div>
+                  <div class="text-amber-400 text-lg"><i class="fa-solid fa-arrow-left"></i></div>
+                  <div>${renderMatchCardHtml(t, 'LF')}</div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Grand Final -->
+            <div class="card-navy rounded-2xl p-4 space-y-3 border-2 border-gold-400/70 pulse-gold">
+              <div class="flex items-center justify-center gap-2 gold-text font-black text-base">
+                <i class="fa-solid fa-trophy"></i><span>النهائي الكبير (Grand Final)</span>
+              </div>
+              <div class="max-w-xs mx-auto">
+                ${renderMatchCardHtml(t, 'GF')}
+              </div>
+            </div>
+          </div>
+        `;
+      }
+
+      // 8 Teams
+      return `
+        <div class="space-y-5">
+          <p class="text-[11px] text-gray-300 text-center">
+            اسحب أفقياً لعرض جميع الأدوار. اضغط على أي مباراة ${appState.role === 'organizer' ? 'لتسجيل النتيجة' : 'لعرض التفاصيل'}.
+          </p>
+
+          <!-- Winners Bracket -->
+          <div class="card-navy rounded-2xl p-3.5 space-y-3">
+            <div class="flex items-center gap-2 text-gold-400 font-black text-sm">
+              <i class="fa-solid fa-crown"></i><span>مسار الفائزين (Winners Bracket)</span>
+            </div>
+            <div class="bracket-scroll pb-2">
+              <div class="flex items-center gap-4 min-w-max">
+                <div class="flex flex-col gap-3">
+                  ${renderMatchCardHtml(t, 'W1')}
+                  ${renderMatchCardHtml(t, 'W2')}
+                  ${renderMatchCardHtml(t, 'W3')}
+                  ${renderMatchCardHtml(t, 'W4')}
+                </div>
+                <div class="text-gold-400"><i class="fa-solid fa-arrow-left"></i></div>
+                <div class="flex flex-col gap-16">
+                  ${renderMatchCardHtml(t, 'WS1')}
+                  ${renderMatchCardHtml(t, 'WS2')}
+                </div>
+                <div class="text-gold-400"><i class="fa-solid fa-arrow-left"></i></div>
+                <div>${renderMatchCardHtml(t, 'WF')}</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Losers Bracket -->
+          <div class="card-navy rounded-2xl p-3.5 space-y-3">
+            <div class="flex items-center gap-2 text-amber-400 font-black text-sm">
+              <i class="fa-solid fa-rotate-left"></i><span>مسار الخاسرين (Losers Bracket)</span>
+            </div>
+            <div class="bracket-scroll pb-2">
+              <div class="flex items-center gap-4 min-w-max">
+                <div class="flex flex-col gap-4">
+                  ${renderMatchCardHtml(t, 'LR1_1')}
+                  ${renderMatchCardHtml(t, 'LR1_2')}
+                </div>
+                <div class="text-amber-400"><i class="fa-solid fa-arrow-left"></i></div>
+                <div class="flex flex-col gap-4">
+                  ${renderMatchCardHtml(t, 'LR2_1')}
+                  ${renderMatchCardHtml(t, 'LR2_2')}
+                </div>
+                <div class="text-amber-400"><i class="fa-solid fa-arrow-left"></i></div>
+                <div>${renderMatchCardHtml(t, 'LS')}</div>
+                <div class="text-amber-400"><i class="fa-solid fa-arrow-left"></i></div>
+                <div>${renderMatchCardHtml(t, 'LF')}</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Grand Final -->
+          <div class="card-navy rounded-2xl p-4 space-y-3 border-2 border-gold-400/70 pulse-gold">
+            <div class="flex items-center justify-center gap-2 gold-text font-black text-base">
+              <i class="fa-solid fa-trophy"></i><span>النهائي الكبير (Grand Final)</span>
+            </div>
+            <div class="max-w-xs mx-auto">
+              ${renderMatchCardHtml(t, 'GF')}
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    // ---- MATCH MODAL ----
+    let modalMatchEvents = [];
+
+    window.openMatchModal = function (matchId) {
+      const t = appState.currentTournament;
+      const m = t.matches[matchId];
+      if (!m) return;
+      const teamA = getTeamById(t, m.teamAId);
+      const teamB = getTeamById(t, m.teamBId);
+      const isOrg = appState.role === 'organizer';
+
+      if (!teamA || !teamB) {
+        showToast('لم يتحدد طرفا هذه المباراة بعد', 'info');
+        return;
+      }
+
+      modalMatchEvents = JSON.parse(JSON.stringify(m.events || []));
+
+      const renderModalBody = () => {
+        const scoreAVal = document.getElementById('m-score-a')?.value ?? (m.scoreA !== null ? m.scoreA : '');
+        const scoreBVal = document.getElementById('m-score-b')?.value ?? (m.scoreB !== null ? m.scoreB : '');
+        const isTie = scoreAVal !== '' && scoreBVal !== '' && Number(scoreAVal) === Number(scoreBVal);
+
+        const root = document.getElementById('modal-root');
+        root.innerHTML = `
+          <div class="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-3 overflow-y-auto">
+            <div class="card-navy rounded-3xl p-4 sm:p-5 max-w-lg w-full max-h-[90vh] overflow-y-auto space-y-4 border border-gold-500/50 shadow-2xl">
+              <div class="flex items-center justify-between border-b border-gold-500/20 pb-2">
+                <div>
+                  <h3 class="text-sm sm:text-base font-black gold-text">${esc(m.label)}</h3>
+                  <span class="text-[10px] text-gray-400">${isOrg ? 'تسجيل / تعديل النتيجة' : 'تفاصيل المباراة (للمشاهدة فقط)'}</span>
+                </div>
+                <button onclick="closeModal()" class="w-8 h-8 rounded-full bg-navy-900 text-gray-300 hover:text-white flex items-center justify-center">
+                  <i class="fa-solid fa-xmark"></i>
+                </button>
+              </div>
+
+              <!-- Scoreboard -->
+              <div class="grid grid-cols-3 items-center gap-2 bg-navy-900 rounded-2xl p-3">
+                <div class="flex flex-col items-center gap-1.5 text-center">
+                  ${getLogoHtml(teamA, 'w-12 h-12')}
+                  <span class="text-xs font-bold truncate w-full">${esc(teamA.name)}</span>
+                  <input id="m-score-a" type="number" min="0" value="${m.scoreA !== null ? m.scoreA : ''}" ${!isOrg ? 'disabled' : ''}
+                    oninput="checkModalTie()"
+                    class="w-16 text-center text-xl font-black bg-navy-800 border border-gold-500/40 rounded-xl py-1.5 text-white focus:outline-none focus:border-gold-400" />
+                </div>
+
+                <div class="text-center font-black text-gold-400 text-sm">VS</div>
+
+                <div class="flex flex-col items-center gap-1.5 text-center">
+                  ${getLogoHtml(teamB, 'w-12 h-12')}
+                  <span class="text-xs font-bold truncate w-full">${esc(teamB.name)}</span>
+                  <input id="m-score-b" type="number" min="0" value="${m.scoreB !== null ? m.scoreB : ''}" ${!isOrg ? 'disabled' : ''}
+                    oninput="checkModalTie()"
+                    class="w-16 text-center text-xl font-black bg-navy-800 border border-gold-500/40 rounded-xl py-1.5 text-white focus:outline-none focus:border-gold-400" />
+                </div>
+              </div>
+
+              <!-- Penalty Shootout (Shown when tied) -->
+              <div id="penalty-section" class="${m.penA !== null || isTie ? '' : 'hidden'} bg-amber-950/40 border border-amber-500/40 rounded-2xl p-3 space-y-2">
+                <div class="text-xs font-bold text-amber-300 text-center">
+                  <i class="fa-solid fa-futbol ml-1"></i>ركلات الترجيح (لتحديد الفائز عند التعادل)
+                </div>
+                <div class="flex items-center justify-center gap-4">
+                  <input id="m-pen-a" type="number" min="0" placeholder="ترجيح أ" value="${m.penA !== null ? m.penA : ''}" ${!isOrg ? 'disabled' : ''}
+                    class="w-20 text-center font-black bg-navy-900 border border-amber-400/50 rounded-xl py-1.5 text-sm text-white" />
+                  <span class="text-amber-400 font-black">-</span>
+                  <input id="m-pen-b" type="number" min="0" placeholder="ترجيح ب" value="${m.penB !== null ? m.penB : ''}" ${!isOrg ? 'disabled' : ''}
+                    class="w-20 text-center font-black bg-navy-900 border border-amber-400/50 rounded-xl py-1.5 text-sm text-white" />
+                </div>
+              </div>
+
+              <!-- Goal Scorers & Assists -->
+              <div class="space-y-2">
+                <div class="flex items-center justify-between">
+                  <span class="text-xs font-bold text-gold-300"><i class="fa-solid fa-bullseye ml-1"></i>الأهداف والصناعة</span>
+                  ${isOrg ? `
+                    <button type="button" onclick="addMatchEventRow('${teamA.id}')" class="text-[10px] font-bold px-2.5 py-1 rounded-lg bg-navy-700 text-gold-300 border border-gold-500/30">
+                      + تسجيل هدف
+                    </button>
+                  ` : ''}
+                </div>
+                <div id="match-events-list" class="space-y-2 max-h-48 overflow-y-auto">
+                  ${renderMatchEventsList(t, teamA, teamB, isOrg)}
+                </div>
+              </div>
+
+              <!-- Actions -->
+              <div class="flex gap-2 pt-2">
+                ${isOrg ? `
+                  <button onclick="attemptSaveMatch('${m.id}')" class="flex-1 btn-gold rounded-xl py-3 text-sm">
+                    <i class="fa-solid fa-floppy-disk ml-1"></i>حفظ النتيجة وتحديث المخطط
+                  </button>
+                ` : ''}
+                <button onclick="closeModal()" class="btn-navy rounded-xl px-4 py-3 text-sm ${!isOrg ? 'flex-1' : ''}">إغلاق</button>
+              </div>
+            </div>
+          </div>
+        `;
+      };
+
+      renderModalBody();
+    };
+
+    window.checkModalTie = () => {
+      const a = document.getElementById('m-score-a')?.value;
+      const b = document.getElementById('m-score-b')?.value;
+      const sec = document.getElementById('penalty-section');
+      if (!sec) return;
+      if (a !== '' && b !== '' && Number(a) === Number(b)) sec.classList.remove('hidden');
+      else sec.classList.add('hidden');
+    };
+
+    function renderMatchEventsList(t, teamA, teamB, isOrg) {
+      if (modalMatchEvents.length === 0) {
+        return `<div class="text-[11px] text-gray-400 text-center py-2 bg-navy-900/50 rounded-xl">لا توجد أهداف مسجلة بعد</div>`;
+      }
+      return modalMatchEvents.map((ev, idx) => {
+        const team = ev.teamId === teamB.id ? teamB : teamA;
+        const pOpts = team.players.map(p => `<option value="${p.id}" ${p.id === ev.playerId ? 'selected' : ''}>${esc(p.name)}</option>`).join('');
+        const aOpts = `<option value="">بدون صناعة</option>` + team.players.map(p => `<option value="${p.id}" ${p.id === ev.assistPlayerId ? 'selected' : ''}>${esc(p.name)}</option>`).join('');
+
+        return `
+          <div class="bg-navy-900 border border-gold-500/20 rounded-xl p-2 space-y-1.5 text-[11px]">
+            <div class="flex items-center gap-1.5">
+              <select ${!isOrg ? 'disabled' : ''} onchange="updateMatchEvent(${idx}, 'teamId', this.value)"
+                class="bg-navy-800 border border-gray-700 rounded-lg px-1.5 py-1 text-white max-w-[100px]">
+                <option value="${teamA.id}" ${team.id === teamA.id ? 'selected' : ''}>${esc(teamA.name)}</option>
+                <option value="${teamB.id}" ${team.id === teamB.id ? 'selected' : ''}>${esc(teamB.name)}</option>
+              </select>
+              <select ${!isOrg ? 'disabled' : ''} onchange="updateMatchEvent(${idx}, 'playerId', this.value)"
+                class="flex-1 bg-navy-800 border border-gray-700 rounded-lg px-1.5 py-1 text-white">
+                ${pOpts}
+              </select>
+              <input type="number" min="1" value="${ev.goals || 1}" ${!isOrg ? 'disabled' : ''}
+                onchange="updateMatchEvent(${idx}, 'goals', Number(this.value))"
+                class="w-11 text-center bg-navy-800 border border-gray-700 rounded-lg py-1 text-gold-300 font-bold" />
+              ${isOrg ? `
+                <button onclick="removeMatchEvent(${idx})" class="text-red-400 px-1"><i class="fa-solid fa-trash-can"></i></button>
+              ` : ''}
+            </div>
+            <div class="flex items-center gap-2">
+              <span class="text-gray-400">الصانع:</span>
+              <select ${!isOrg ? 'disabled' : ''} onchange="updateMatchEvent(${idx}, 'assistPlayerId', this.value)"
+                class="flex-1 bg-navy-800 border border-gray-700 rounded-lg px-1.5 py-1 text-gray-200">
+                ${aOpts}
+              </select>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    window.addMatchEventRow = (defaultTeamId) => {
+      const t = appState.currentTournament;
+      const team = getTeamById(t, defaultTeamId);
+      modalMatchEvents.push({
+        teamId: defaultTeamId,
+        playerId: team?.players[0]?.id || '',
+        goals: 1,
+        assistPlayerId: '',
+      });
+      const listEl = document.getElementById('match-events-list');
+      const m = Object.values(t.matches).find(x => x.teamAId === defaultTeamId || x.teamBId === defaultTeamId);
+      if (listEl) {
+        const teamA = getTeamById(t, defaultTeamId);
+        const teamB = t.teams.find(x => x.id !== defaultTeamId) || teamA;
+        listEl.innerHTML = renderMatchEventsList(t, teamA, teamB, true);
+      }
+    };
+
+    window.updateMatchEvent = (idx, field, val) => {
+      if (!modalMatchEvents[idx]) return;
+      modalMatchEvents[idx][field] = val;
+      if (field === 'teamId') {
+        const t = appState.currentTournament;
+        const team = getTeamById(t, val);
+        modalMatchEvents[idx].playerId = team?.players[0]?.id || '';
+        modalMatchEvents[idx].assistPlayerId = '';
+        const listEl = document.getElementById('match-events-list');
+        if (listEl) {
+          const teamA = team;
+          const teamB = t.teams.find(x => x.id !== val) || team;
+          listEl.innerHTML = renderMatchEventsList(t, teamA, teamB, true);
+        }
+      }
+    };
+
+    window.removeMatchEvent = (idx) => {
+      modalMatchEvents.splice(idx, 1);
+      const t = appState.currentTournament;
+      const listEl = document.getElementById('match-events-list');
+      if (listEl && t.teams.length >= 2) {
+        listEl.innerHTML = renderMatchEventsList(t, t.teams[0], t.teams[1], true);
+      }
+    };
+
+    window.attemptSaveMatch = async (matchId) => {
+      const t = appState.currentTournament;
+      const m = t.matches[matchId];
+      const sA = document.getElementById('m-score-a').value;
+      const sB = document.getElementById('m-score-b').value;
+      if (sA === '' || sB === '') {
+        showToast('يرجى إدخال نتيجة الفريقين', 'warning');
+        return;
+      }
+      const scoreA = Number(sA);
+      const scoreB = Number(sB);
+      let penA = null, penB = null;
+      let winnerId = null, loserId = null;
+
+      if (scoreA === scoreB) {
+        const pA = document.getElementById('m-pen-a').value;
+        const pB = document.getElementById('m-pen-b').value;
+        if (pA === '' || pB === '' || Number(pA) === Number(pB)) {
+          showToast('النتيجة متعادلة! يرجى إدخال ركلات الترجيح بدون تعادل', 'warning');
+          return;
+        }
+        penA = Number(pA);
+        penB = Number(pB);
+        winnerId = penA > penB ? m.teamAId : m.teamBId;
+        loserId = penA > penB ? m.teamBId : m.teamAId;
+      } else {
+        winnerId = scoreA > scoreB ? m.teamAId : m.teamBId;
+        loserId = scoreA > scoreB ? m.teamBId : m.teamAId;
+      }
+
+      const executeSave = async () => {
+        if (m.completed && m.winnerId !== winnerId) {
+          clearDownstreamIfNeeded(t.matches, m.id);
+        }
+        m.scoreA = scoreA;
+        m.scoreB = scoreB;
+        m.penA = penA;
+        m.penB = penB;
+        m.events = modalMatchEvents;
+        m.winnerId = winnerId;
+        m.loserId = loserId;
+        m.completed = true;
+
+        advanceTeamsFromMatch(t, m.id);
+        await saveTournamentToCloud(t);
+        closeModal();
+        if (m.id === 'GF') {
+          appState.tournamentTab = 'coronation';
+        }
+        renderTournamentContentOnly();
+        showToast('تم حفظ النتيجة وتحديث المخطط والإحصائيات', 'success');
+      };
+
+      // Warning if editing affects downstream completed matches
+      if (m.completed && m.winnerId !== winnerId && hasDownstreamCompleted(t.matches, m.id)) {
+        const root = document.getElementById('modal-root');
+        const warnDiv = document.createElement('div');
+        warnDiv.id = 'confirm-warn-overlay';
+        warnDiv.className = 'fixed inset-0 z-[60] bg-black/85 flex items-center justify-center p-4';
+        warnDiv.innerHTML = `
+          <div class="card-navy border-2 border-red-500 rounded-2xl p-5 max-w-sm w-full text-center space-y-4">
+            <div class="text-red-400 text-3xl"><i class="fa-solid fa-triangle-exclamation"></i></div>
+            <h4 class="font-black text-white">تحذير تعديل نتيجة مؤثرة</h4>
+            <p class="text-xs text-gray-300 leading-relaxed">
+              تغيير الفائز في هذه المباراة سيؤدي إلى إعادة تصفير وحساب المباريات اللاحقة التي تعتمد عليها. هل تريد المتابعة؟
+            </p>
+            <div class="flex gap-2">
+              <button id="confirm-yes-btn" class="flex-1 bg-red-600 hover:bg-red-500 text-white font-bold py-2.5 rounded-xl text-xs">نعم، احفظ وأعد الحساب</button>
+              <button onclick="document.getElementById('confirm-warn-overlay').remove()" class="flex-1 btn-navy py-2.5 rounded-xl text-xs">إلغاء</button>
+            </div>
+          </div>
+        `;
+        root.appendChild(warnDiv);
+        document.getElementById('confirm-yes-btn').onclick = () => {
+          warnDiv.remove();
+          executeSave();
+        };
+      } else {
+        await executeSave();
+      }
+    };
+
+    // ---- STATS TAB ----
+    function renderStatsTab(t) {
+      const { standings, topScorers, topAssists, bestGk, bestPlayer } = computeStats(t);
+      return `
+        <div class="space-y-4">
+          <!-- Standings Table -->
+          <div class="card-navy rounded-2xl p-3.5 overflow-x-auto">
+            <h3 class="text-sm font-black gold-text mb-3"><i class="fa-solid fa-list-ol ml-1"></i>ترتيب وإحصائيات الفرق</h3>
+            <table class="w-full text-xs text-right min-w-[340px]">
+              <thead>
+                <tr class="text-gold-300 border-b border-gold-500/20">
+                  <th class="py-2 pr-1">الفريق</th>
+                  <th class="py-2 text-center">لعب</th>
+                  <th class="py-2 text-center">فوز</th>
+                  <th class="py-2 text-center">خسارة</th>
+                  <th class="py-2 text-center">له</th>
+                  <th class="py-2 text-center">عليه</th>
+                  <th class="py-2 text-center">الفرق</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${standings.map(s => `
+                  <tr class="border-b border-white/5 hover:bg-navy-800/50">
+                    <td class="py-2 pr-1 flex items-center gap-2 font-bold">
+                      ${getLogoHtml(s.team, 'w-6 h-6')}
+                      <span class="truncate max-w-[120px]">${esc(s.team.name)}</span>
+                    </td>
+                    <td class="py-2 text-center">${s.mp}</td>
+                    <td class="py-2 text-center text-emerald-400 font-bold">${s.w}</td>
+                    <td class="py-2 text-center text-red-400">${s.l}</td>
+                    <td class="py-2 text-center">${s.gf}</td>
+                    <td class="py-2 text-center">${s.ga}</td>
+                    <td class="py-2 text-center font-bold ${s.gd >= 0 ? 'text-gold-300' : 'text-red-300'}">${s.gd > 0 ? '+' + s.gd : s.gd}</td>
+                  </tr>
+                `).join('')}
+              </tbody>
+            </table>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <!-- Top Scorers -->
+            <div class="card-navy rounded-2xl p-3.5">
+              <h3 class="text-sm font-black gold-text mb-3"><i class="fa-solid fa-futbol ml-1"></i>ترتيب الهدافين</h3>
+              ${topScorers.length === 0 ? '<p class="text-xs text-gray-400 text-center py-3">لم تسجل أهداف بعد</p>' : `
+                <div class="space-y-2">
+                  ${topScorers.slice(0, 10).map((item, i) => `
+                    <div class="flex items-center justify-between bg-navy-900 rounded-xl px-3 py-2 text-xs">
+                      <div class="flex items-center gap-2">
+                        <span class="w-5 h-5 rounded-full ${i === 0 ? 'gold-gradient text-navy-950' : 'bg-navy-700 text-gray-300'} flex items-center justify-center font-black text-[10px]">${i + 1}</span>
+                        <div>
+                          <div class="font-bold text-white">${esc(item.player.name)}</div>
+                          <div class="text-[10px] text-gray-400">${esc(item.team.name)}</div>
+                        </div>
+                      </div>
+                      <span class="font-black text-gold-400 text-sm">${item.goals}</span>
+                    </div>
+                  `).join('')}
+                </div>
+              `}
+            </div>
+
+            <!-- Top Assists -->
+            <div class="card-navy rounded-2xl p-3.5">
+              <h3 class="text-sm font-black gold-text mb-3"><i class="fa-solid fa-handshake-angle ml-1"></i>صانعي الأهداف</h3>
+              ${topAssists.length === 0 ? '<p class="text-xs text-gray-400 text-center py-3">لا توجد صناعات مسجلة بعد</p>' : `
+                <div class="space-y-2">
+                  ${topAssists.slice(0, 10).map((item, i) => `
+                    <div class="flex items-center justify-between bg-navy-900 rounded-xl px-3 py-2 text-xs">
+                      <div class="flex items-center gap-2">
+                        <span class="w-5 h-5 rounded-full ${i === 0 ? 'gold-gradient text-navy-950' : 'bg-navy-700 text-gray-300'} flex items-center justify-center font-black text-[10px]">${i + 1}</span>
+                        <div>
+                          <div class="font-bold text-white">${esc(item.player.name)}</div>
+                          <div class="text-[10px] text-gray-400">${esc(item.team.name)}</div>
+                        </div>
+                      </div>
+                      <span class="font-black text-emerald-400 text-sm">${item.assists}</span>
+                    </div>
+                  `).join('')}
+                </div>
+              `}
+            </div>
+          </div>
+
+          <!-- Best GK & Best Player -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div class="card-navy rounded-2xl p-3.5 flex items-center gap-3">
+              <div class="w-11 h-11 rounded-xl bg-blue-500/20 border border-blue-400/40 flex items-center justify-center text-blue-300 text-xl">
+                <i class="fa-solid fa-mitten"></i>
+              </div>
+              <div>
+                <div class="text-[11px] text-gold-300 font-bold">أفضل حارس مرمى</div>
+                <div class="text-sm font-black text-white">${bestGk ? esc(bestGk.name) : 'لم يُحدد بعد'}</div>
+                <div class="text-[10px] text-gray-400">${bestGk ? esc(bestGk.teamName) : ''}</div>
+              </div>
+            </div>
+            <div class="card-navy rounded-2xl p-3.5 flex items-center gap-3">
+              <div class="w-11 h-11 rounded-xl bg-gold-500/20 border border-gold-400/40 flex items-center justify-center text-gold-300 text-xl">
+                <i class="fa-solid fa-star"></i>
+              </div>
+              <div>
+                <div class="text-[11px] text-gold-300 font-bold">أفضل لاعب في البطولة</div>
+                <div class="text-sm font-black text-white">${bestPlayer ? esc(bestPlayer.name) : 'لم يُحدد بعد'}</div>
+                <div class="text-[10px] text-gray-400">${bestPlayer ? esc(bestPlayer.teamName) : ''}</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    // ---- CORONATION TAB ----
+    function renderCoronationTab(t) {
+      if (t.status !== 'completed') {
+        return `
+          <div class="card-navy rounded-3xl p-8 text-center space-y-3">
+            <div class="text-gold-400 text-5xl opacity-50"><i class="fa-solid fa-trophy"></i></div>
+            <h3 class="text-lg font-black text-white">البطولة لا تزال جارية</h3>
+            <p class="text-xs text-gray-300">عند إنهاء النهائي الكبير ستظهر هنا منصة التتويج والاحتفال وتصدير صورة البطولة.</p>
+            <button onclick="switchTournamentTab('bracket')" class="btn-gold text-xs px-5 py-2.5 rounded-xl mt-2">العودة إلى المخطط</button>
+          </div>
+        `;
+      }
+
+      const champion = getTeamById(t, t.championId);
+      const runnerUp = getTeamById(t, t.runnerUpId);
+      const { topScorers, topAssists, bestGk, bestPlayer } = computeStats(t);
+      const topScorer = topScorers[0] || null;
+      const topAssist = topAssists[0] || null;
+
+      return `
+        <div class="space-y-4">
+          <div class="card-navy rounded-3xl p-6 text-center space-y-4 border-2 border-gold-400 shadow-2xl relative overflow-hidden">
+            <div class="text-xs font-black tracking-widest text-gold-300">👑 بطل بطولة ${esc(t.name)} 👑</div>
+            <div class="flex justify-center">
+              <div class="relative">
+                ${getLogoHtml(champion, 'w-28 h-28 border-4 border-gold-400 shadow-2xl')}
+                <div class="absolute -top-4 left-1/2 -translate-x-1/2 text-gold-400 text-3xl drop-shadow">
+                  <i class="fa-solid fa-crown"></i>
+                </div>
+              </div>
+            </div>
+            <div>
+              <h2 class="text-2xl sm:text-3xl font-black gold-text">${champion ? esc(champion.name) : ''}</h2>
+              <p class="text-sm text-gray-300 mt-1">الوصيف: <strong class="text-white">${runnerUp ? esc(runnerUp.name) : ''}</strong></p>
+            </div>
+
+            <!-- Individual Awards -->
+            <div class="grid grid-cols-2 gap-2.5 pt-2 text-right">
+              <div class="bg-navy-900/90 border border-gold-500/30 rounded-2xl p-3">
+                <div class="text-[10px] text-gold-300 font-bold">⚽ هداف البطولة</div>
+                <div class="text-xs font-black text-white mt-0.5">${topScorer ? esc(topScorer.player.name) : '—'}</div>
+                <div class="text-[10px] text-gray-400">${topScorer ? `${topScorer.goals} أهداف` : ''}</div>
+              </div>
+              <div class="bg-navy-900/90 border border-gold-500/30 rounded-2xl p-3">
+                <div class="text-[10px] text-emerald-300 font-bold">🎯 أفضل صانع ألعاب</div>
+                <div class="text-xs font-black text-white mt-0.5">${topAssist ? esc(topAssist.player.name) : '—'}</div>
+                <div class="text-[10px] text-gray-400">${topAssist ? `${topAssist.assists} صناعة` : ''}</div>
+              </div>
+              <div class="bg-navy-900/90 border border-gold-500/30 rounded-2xl p-3">
+                <div class="text-[10px] text-blue-300 font-bold">🧤 أفضل حارس</div>
+                <div class="text-xs font-black text-white mt-0.5">${bestGk ? esc(bestGk.name) : '—'}</div>
+                <div class="text-[10px] text-gray-400">${bestGk ? esc(bestGk.teamName) : ''}</div>
+              </div>
+              <div class="bg-navy-900/90 border border-gold-500/30 rounded-2xl p-3">
+                <div class="text-[10px] text-amber-300 font-bold">⭐ أفضل لاعب</div>
+                <div class="text-xs font-black text-white mt-0.5">${bestPlayer ? esc(bestPlayer.name) : '—'}</div>
+                <div class="text-[10px] text-gray-400">${bestPlayer ? esc(bestPlayer.teamName) : ''}</div>
+              </div>
+            </div>
+
+            <button onclick="exportTournamentImage()" class="w-full btn-gold rounded-2xl py-3.5 text-sm sm:text-base flex items-center justify-center gap-2 mt-2">
+              <i class="fa-solid fa-download"></i>
+              <span>تصدير صورة البطولة (TikTok & Facebook)</span>
+            </button>
+          </div>
+        </div>
+      `;
+    }
+
+    // ---- VIEW 5: HISTORY ----
+    function renderHistoryView() {
+      const list = appState.tournamentsCache || [];
+      return `
+        <div class="max-w-2xl mx-auto space-y-4">
+          <div class="flex items-center justify-between">
+            <h2 class="text-lg font-black gold-text"><i class="fa-solid fa-clock-rotate-left ml-1"></i>سجل البطولات السابقة</h2>
+            <button onclick="navigateHome()" class="btn-navy text-xs px-3 py-2 rounded-xl">رجوع</button>
+          </div>
+          ${list.length === 0 ? `
+            <div class="card-navy rounded-2xl p-8 text-center text-gray-400 text-sm">
+              لا توجد بطولات محفوظة بعد. ابدأ بإنشاء أول بطولة لك!
+            </div>
+          ` : `
+            <div class="space-y-3">
+              ${list.map(t => {
+                const champ = getTeamById(t, t.championId);
+                return `
+                  <div class="card-navy rounded-2xl p-4 flex items-center justify-between gap-3">
+                    <div class="flex items-center gap-3 min-w-0">
+                      ${getLogoHtml(champ, 'w-11 h-11')}
+                      <div class="min-w-0">
+                        <div class="font-black text-sm text-white truncate">${esc(t.name)}</div>
+                        <div class="text-[11px] text-gray-400">
+                          ${t.teamCount} فرق • ${t.status === 'completed' ? `<span class="text-gold-300 font-bold">البطل: ${champ ? esc(champ.name) : ''}</span>` : '<span class="text-emerald-400">جارية</span>'}
+                        </div>
+                      </div>
+                    </div>
+                    <button onclick="openTournamentFromHistory('${t.id}')" class="btn-navy text-xs px-3 py-2 rounded-xl shrink-0">
+                      عرض
+                    </button>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          `}
+        </div>
+      `;
+    }
+
+    window.openTournamentFromHistory = (id) => {
+      const found = appState.tournamentsCache.find(t => t.id === id);
+      if (!found) return;
+      appState.currentTournament = found;
+      appState.role = 'viewer';
+      appState.view = 'tournament';
+      appState.tournamentTab = found.status === 'completed' ? 'coronation' : 'bracket';
+      subscribeToTournament(found.id);
+      render();
+    };
+
+    // =========================================================================
+    // 6. EXPORT TOURNAMENT IMAGE (HTML5 CANVAS FOR TIKTOK / FACEBOOK)
+    // =========================================================================
+    window.exportTournamentImage = async function () {
+      const t = appState.currentTournament;
+      if (!t || t.status !== 'completed') return;
+      const champion = getTeamById(t, t.championId);
+      const runnerUp = getTeamById(t, t.runnerUpId);
+      const { topScorers, topAssists, bestGk, bestPlayer } = computeStats(t);
+
+      const canvas = document.createElement('canvas');
+      canvas.width = 1080;
+      canvas.height = 1350;
+      const ctx = canvas.getContext('2d');
+
+      // Deep Navy Background
+      const bg = ctx.createLinearGradient(0, 0, 0, 1350);
+      bg.addColorStop(0, '#0a192f');
+      bg.addColorStop(0.5, '#112240');
+      bg.addColorStop(1, '#060f1d');
+      ctx.fillStyle = bg;
+      ctx.fillRect(0, 0, 1080, 1350);
+
+      // Gold Frame
+      ctx.strokeStyle = '#d4af37';
+      ctx.lineWidth = 10;
+      ctx.strokeRect(36, 36, 1008, 1278);
+
+      // Title
+      ctx.textAlign = 'center';
+      ctx.fillStyle = '#f5c518';
+      ctx.font = 'bold 46px Cairo, sans-serif';
+      ctx.fillText('MSK — تتويج البطولة', 540, 140);
+
+      ctx.fillStyle = '#ffffff';
+      ctx.font = '900 58px Cairo, sans-serif';
+      ctx.fillText(t.name, 540, 230);
+
+      // Draw Champion Logo
+      const loadImg = (src) => new Promise(res => {
+        if (!src) return res(null);
+        const img = new Image();
+        img.onload = () => res(img);
+        img.onerror = () => res(null);
+        img.src = src;
+      });
+
+      const champImg = await loadImg(champion?.logo);
+      ctx.save();
+      ctx.beginPath();
+      ctx.arc(540, 440, 135, 0, Math.PI * 2);
+      ctx.fillStyle = '#0a192f';
+      ctx.fill();
+      ctx.lineWidth = 10;
+      ctx.strokeStyle = '#f5c518';
+      ctx.stroke();
+      ctx.clip();
+      if (champImg) {
+        ctx.drawImage(champImg, 405, 305, 270, 270);
+      } else {
+        ctx.fillStyle = '#f5c518';
+        ctx.font = '900 110px Cairo, sans-serif';
+        ctx.fillText((champion?.name || '?').charAt(0), 540, 480);
+      }
+      ctx.restore();
+
+      ctx.fillStyle = '#f5c518';
+      ctx.font = 'bold 34px Cairo, sans-serif';
+      ctx.fillText('👑 البطل 👑', 540, 640);
+      ctx.fillStyle = '#ffffff';
+      ctx.font = '900 66px Cairo, sans-serif';
+      ctx.fillText(champion?.name || '', 540, 725);
+
+      ctx.fillStyle = '#cbd5e1';
+      ctx.font = 'bold 36px Cairo, sans-serif';
+      ctx.fillText(`الوصيف: ${runnerUp?.name || ''}`, 540, 800);
+
+      // Awards Box
+      ctx.fillStyle = 'rgba(10, 25, 47, 0.85)';
+      ctx.fillRect(100, 870, 880, 300);
+      ctx.strokeStyle = '#d4af37';
+      ctx.lineWidth = 3;
+      ctx.strokeRect(100, 870, 880, 300);
+
+      ctx.fillStyle = '#f5c518';
+      ctx.font = 'bold 30px Cairo, sans-serif';
+      ctx.fillText(`⚽ الهداف: ${topScorers[0] ? `${topScorers[0].player.name} (${topScorers[0].goals})` : '—'}`, 540, 945);
+      ctx.fillText(`🎯 صانع الألعاب: ${topAssists[0] ? `${topAssists[0].player.name} (${topAssists[0].assists})` : '—'}`, 540, 1010);
+      ctx.fillText(`🧤 أفضل حارس: ${bestGk ? bestGk.name : '—'}`, 540, 1075);
+      ctx.fillText(`⭐ أفضل لاعب: ${bestPlayer ? bestPlayer.name : '—'}`, 540, 1140);
+
+      // Footer
+      ctx.fillStyle = '#d4af37';
+      ctx.font = 'bold 28px Cairo, sans-serif';
+      ctx.fillText('صانع الموقع والأدمن الرسمي — محمد مسيكة', 540, 1260);
+
+      const link = document.createElement('a');
+      link.download = `MSK_${t.name.replace(/\s+/g, '_')}.png`;
+      link.href = canvas.toDataURL('image/png');
+      link.click();
+      showToast('تم تصدير صورة البطولة بنجاح!', 'success');
+    };
+
+    // =========================================================================
+    // 7. CONFETTI / FIREWORKS ANIMATION
+    // =========================================================================
+    let confettiAnimId = null;
+    let confettiParticles = [];
+
+    function startConfetti() {
+      const canvas = document.getElementById('confetti-canvas');
+      if (!canvas) return;
+      canvas.classList.remove('hidden');
+      const ctx = canvas.getContext('2d');
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+
+      const colors = ['#f5c518', '#d4af37', '#ffffff', '#10b981', '#fce38a'];
+      confettiParticles = Array.from({ length: 90 }, () => ({
+        x: Math.random() * canvas.width,
+        y: Math.random() * canvas.height - canvas.height,
+        r: Math.random() * 6 + 4,
+        d: Math.random() * 3 + 2,
+        color: colors[Math.floor(Math.random() * colors.length)],
+        tilt: Math.random() * 10 - 5,
+      }));
+
+      const loop = () => {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        confettiParticles.forEach(p => {
+          ctx.beginPath();
+          ctx.fillStyle = p.color;
+          ctx.fillRect(p.x, p.y, p.r, p.r * 1.6);
+          p.y += p.d;
+          p.x += Math.sin(p.y / 25) * 1.5;
+          if (p.y > canvas.height) {
+            p.y = -20;
+            p.x = Math.random() * canvas.width;
+          }
+        });
+        confettiAnimId = requestAnimationFrame(loop);
+      };
+      loop();
+    }
+
+    function stopConfetti() {
+      if (confettiAnimId) {
+        cancelAnimationFrame(confettiAnimId);
+        confettiAnimId = null;
+      }
+      const canvas = document.getElementById('confetti-canvas');
+      if (canvas) canvas.classList.add('hidden');
+    }
+
+    // Boot Application
+    window.onload = async function () {
+      render();
+      await initCloud();
+    };
+  </script>
+</body>
+</html>
+```
